@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E6B63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Contas da Casa">
+<title>Contas da Casa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F2F5F4; --surface:#FFFFFF; --fg:#17211F; --muted:#5A6A66; --line:#DCE4E1;
+  --accent:#0E6B63; --accent-fg:#FFFFFF; --accent-soft:#DDEFEC;
+  --ok:#1D7A46; --ok-bg:#DDF3E5; --warn:#8A5A00; --warn-bg:#FFEFCC; --bad:#B3261E; --bad-bg:#FDE3E0;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --display:'Space Grotesk','Inter',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0F1514; --surface:#172120; --fg:#E8EFED; --muted:#9AABA6; --line:#263330;
+  --accent:#4FC0B2; --accent-fg:#06201D; --accent-soft:#17312E;
+  --ok:#6FD39A; --ok-bg:#14301F; --warn:#E8B14C; --warn-bg:#3A2C10; --bad:#FF8F85; --bad-bg:#40201C; color-scheme:dark}}
+
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:var(--font);font-size:15px;line-height:1.45;
+  padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font:600 20px/1.2 var(--display);margin:0;letter-spacing:-.01em}
+h2{font:600 13px/1.2 var(--font);margin:0;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.hero{border-color:transparent;background:var(--accent);color:var(--accent-fg)}
+.hero.neg{background:var(--bad);color:#fff}
+.big{font:700 38px/1.05 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big.accent{color:var(--accent)}
+.sub{opacity:.92;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.row .k{color:var(--muted)} .row .v{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.month{display:flex;align-items:center;gap:6px}
+.month button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-size:18px}
+.month .label{min-width:128px;text-align:center;font-weight:600}
+.month .label::first-letter{text-transform:uppercase}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
+.tabs .in{display:flex;gap:4px;width:100%;max-width:560px}
+.tabs button{flex:1;min-height:48px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:600 14px var(--font)}
+.tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent)}
+button{font-family:var(--font);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{min-height:46px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);font-weight:600;font-size:15px;padding:0 16px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.5}
+form{display:flex;flex-direction:column;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+input,select{font:400 16px var(--font);min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--fg);width:100%;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-weight:600;font-size:15px}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.fieldlabel{font-size:13px;color:var(--muted);font-weight:500}
+.check{flex-direction:row;align-items:center;gap:10px;color:var(--fg);font-size:15px;min-height:44px}
+.check input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--accent)}
+.cat{display:flex;flex-direction:column;gap:6px;padding-block:2px}
+.cat .head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.cat .name{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.cat .amt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bar.warn i{background:var(--warn)} .bar.bad i{background:var(--bad)}
+.hero .bar{background:rgba(255,255,255,.28)} .hero .bar i{background:currentColor}
+.pill{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.neutral{background:var(--accent-soft);color:var(--accent)}
+.item{display:flex;align-items:center;gap:10px;padding-block:10px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .main{flex:1;min-width:0}
+.item .t{font-weight:500;overflow-wrap:anywhere}
+.item .m{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.item .p{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item .x{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--muted);font-size:20px;border-radius:10px}
+.item .x.confirm{color:var(--bad);font-size:13px;font-weight:600}
+.rec{display:flex;flex-direction:column;gap:3px;padding-block:10px;border-top:1px solid var(--line)}
+.rec:first-of-type{border-top:0}
+.rec .head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rec .name{font-weight:600;overflow-wrap:anywhere;min-width:0}
+.rec .val{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trend{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.trend.ok{color:var(--ok)} .trend.bad{color:var(--bad)} .trend.neutral{color:var(--muted)}
+.small{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.catrow{width:100%;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:48px;padding:6px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--fg);font-size:15px}
+.catrow:first-child{border-top:0}
+.note{font-size:13px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:14px 4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:min(92vw,420px);z-index:9}
+.banner{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13.5px;overflow-wrap:anywhere}
+.banner.err{background:var(--bad-bg);color:var(--bad)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;overflow-wrap:anywhere;user-select:all}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .25s ease}}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="login" hidden>
+  <div class="card" style="margin-top:8vh">
+    <h1>Contas da Casa</h1>
+    <div class="note">Entre com o e-mail e a senha combinados para vocês dois.</div>
+    <form id="f-login" autocomplete="on">
+      <label for="l-email">E-mail<input id="l-email" type="email" autocomplete="username" required></label>
+      <label for="l-pass">Senha<input id="l-pass" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit" id="l-btn">Entrar</button>
+    </form>
+    <div id="l-err" class="banner err" hidden></div>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <div class="top">
+    <h1>Contas da Casa</h1>
+    <div class="month" role="group" aria-label="Mês">
+      <button id="prev" aria-label="Mês anterior">‹</button>
+      <div class="label" id="mlabel"></div>
+      <button id="next" aria-label="Próximo mês">›</button>
+    </div>
+  </div>
+  <div id="banner" class="banner" hidden></div>
+
+  <section id="tab-mes" class="wrap" style="gap:14px"></section>
+
+  <section id="tab-gastos" hidden class="wrap" style="gap:14px">
+    <div class="card">
+      <h2>Novo gasto</h2>
+      <form id="f-exp" autocomplete="off">
+        <div class="two">
+          <label for="e-amt">Valor (R$)<input id="e-amt" inputmode="decimal" placeholder="0,00" required></label>
+          <label for="e-date">Data<input id="e-date" type="date" required></label>
+        </div>
+        <label for="e-cat">Categoria<select id="e-cat"></select></label>
+        <label for="e-desc">Descrição<input id="e-desc" list="rec-names" placeholder="Ex.: Luz, Internet, Supermercado"></label>
+        <datalist id="rec-names"></datalist>
+        <div>
+          <div class="fieldlabel" id="e-who-l" style="margin-bottom:4px">De quem é o gasto</div>
+          <div class="seg" role="group" aria-labelledby="e-who-l">
+            <button type="button" id="sc-casa" aria-pressed="true">Casa</button>
+            <button type="button" id="sc-pessoa" aria-pressed="false">Individual</button>
+          </div>
+        </div>
+        <label for="e-person" id="e-person-l" hidden>Nome de quem gastou<input id="e-person" list="people" placeholder="Ex.: Ana"></label>
+        <datalist id="people"></datalist>
+        <label class="check" for="e-rec"><input id="e-rec" type="checkbox"> Conta recorrente (todo mês)</label>
+        <div class="note" id="e-rec-note" hidden>Use sempre o mesmo nome na descrição (ex.: Luz). É assim que o app compara com os meses anteriores. Sem descrição, vale o nome da categoria.</div>
+        <button class="btn" type="submit">Adicionar gasto</button>
+      </form>
+      <div id="e-hint" class="note" hidden></div>
+    </div>
+    <div class="card"><h2 id="e-title">Gastos do mês</h2><div id="e-list"></div></div>
+  </section>
+
+  <section id="tab-renda" hidden class="wrap" style="gap:14px">
+    <div class="card">
+      <h2>Nova entrada</h2>
+      <form id="f-inc" autocomplete="off">
+        <div class="two">
+          <label for="i-amt">Valor (R$)<input id="i-amt" inputmode="decimal" placeholder="0,00" required></label>
+          <label for="i-date">Data<input id="i-date" type="date" required></label>
+        </div>
+        <label for="i-src">Fonte (opcional)<input id="i-src" placeholder="Ex.: salário, freela"></label>
+        <button class="btn" type="submit">Registrar renda</button>
+      </form>
+      <div class="note">Ao registrar, a aba Mês mostra quanto falta para a renda base e quanto separar antes de gastar.</div>
+    </div>
+    <div class="card"><h2 id="i-title">Renda do mês</h2><div id="i-list"></div></div>
+  </section>
+
+  <section id="tab-ajustes" hidden class="wrap" style="gap:14px">
+    <div class="card">
+      <h2>Renda base mensal</h2>
+      <form id="f-base" autocomplete="off">
+        <label for="b-amt">Use o valor de um mês fraco, não a média<input id="b-amt" inputmode="decimal" placeholder="0,00"></label>
+        <button class="btn" type="submit">Salvar renda base</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="row"><h2>Categorias e limites</h2><button class="btn ghost" id="c-new" style="min-height:40px">Nova</button></div>
+      <div id="c-list"></div>
+      <form id="f-cat" autocomplete="off" hidden>
+        <label for="c-name">Nome<input id="c-name" required></label>
+        <div class="two">
+          <label for="c-type">Tipo
+            <select id="c-type"><option value="fixa">Fixa</option><option value="variavel">Variável</option><option value="reserva">Reserva</option></select>
+          </label>
+          <label for="c-limit">Limite mensal (R$)<input id="c-limit" inputmode="decimal" placeholder="0,00"></label>
+        </div>
+        <div class="two">
+          <button class="btn" type="submit">Salvar</button>
+          <button class="btn ghost" type="button" id="c-cancel">Cancelar</button>
+        </div>
+        <button class="btn danger" type="button" id="c-del" hidden>Excluir categoria</button>
+      </form>
+      <button class="btn ghost" id="c-seed" hidden>Usar categorias sugeridas</button>
+      <div class="note" id="c-note"></div>
+    </div>
+    <div class="card" id="acct">
+      <h2>Conta</h2>
+      <div class="note" id="acct-info"></div>
+      <button class="btn ghost" id="signout">Sair</button>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="Seções" hidden><div class="in" role="tablist">
+  <button role="tab" data-tab="mes" aria-selected="true">Mês</button>
+  <button role="tab" data-tab="gastos" aria-selected="false">Gastos</button>
+  <button role="tab" data-tab="renda" aria-selected="false">Renda</button>
+  <button role="tab" data-tab="ajustes" aria-selected="false">Ajustes</button>
+</div></nav>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MES_CURTO=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const TIPO_ORD={fixa:0,variavel:1,reserva:2};
+const TIPO_LBL={fixa:'Fixa',variavel:'Variável',reserva:'Reserva'};
+const SUGESTAO=[
+ ['moradia','Moradia','fixa',1400],['consumo','Luz, água e internet','fixa',400],['mercado','Mercado','fixa',1100],
+ ['transporte','Transporte','fixa',350],['saude','Saúde','fixa',200],['educacao','Educação','fixa',250],
+ ['dividas','Dívidas e parcelas','fixa',300],['lazer','Lazer e restaurantes','variavel',250],['delivery','Delivery','variavel',100],
+ ['compras','Compras e roupas','variavel',150],['imprevistos','Presentes e imprevistos','variavel',100],['outros','Outros','variavel',100],
+ ['reserva','Reserva de emergência','reserva',300]];
+const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const money=n=>brl.format(n||0);
+const pad=n=>String(n).padStart(2,'0');
+const r2=n=>Math.round(n*100)/100;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+function ymAdd(v,n){let [y,m]=v.split('-').map(Number);m+=n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return y+'-'+pad(m)}
+function mshort(v){const base=MES_CURTO[Number(v.slice(5,7))-1];return v.slice(0,4)===ym.slice(0,4)?base:base+'/'+v.slice(2,4)}
+
+let ym=today().slice(0,7);
+let tab='mes',editingCat=null,pendingDel=null,delTimer=null,scope='casa',rev=-1,pollTimer=null,busy=false,demo=false,apiUrl='/api';
+const S={cats:[],exp:[],inc:[],base:0};
+const loaded={cats:false,exp:false,inc:false,cfg:false};
+
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const k in (props||{})){const v=props[k];
+    if(k==='class')e.className=v;
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v);}
+  for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}
+  return e;
+}
+function parseAmt(s){
+  s=String(s||'').replace(/R\$/gi,'').replace(/\s/g,'');
+  if(!s)return NaN;
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+  const n=parseFloat(s);return isFinite(n)?n:NaN;
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},3500)}
+function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function fail(e){toast((e&&e.message)||'Não foi possível salvar agora. Tente de novo.')}
+function banner(text,err){const b=$('#banner');b.hidden=!text;b.textContent=text||'';b.className='banner'+(err?' err':'')}
+const catName=id=>{const c=S.cats.find(x=>x.id===id);return c?c.name:''};
+const monthName=v=>MESES[Number(v.slice(5,7))-1];
+function monthLabel(){return monthName(ym)+' de '+ym.slice(0,4)}
+function shiftMonth(d){ym=ymAdd(ym,d);renderAll()}
+const inMonth=x=>String(x.date||'').slice(0,7)===ym;
+const dmy=d=>{const p=String(d||'').split('-');return p.length===3?p[2]+'/'+p[1]:''};
+const catSort=(a,b)=>(TIPO_ORD[a.type]-TIPO_ORD[b.type])||a.name.localeCompare(b.name,'pt-BR');
+const scopeLabel=x=>x.scope==='pessoa'?('Individual · '+(x.person||'sem nome')):'Casa';
+
+/* ---------------- Cálculos ---------------- */
+function calc(){
+  const e=S.exp.filter(inMonth), i=S.inc.filter(inMonth);
+  const received=r2(i.reduce((s,x)=>s+x.amount,0));
+  const spentBy={};let orphan=0;
+  for(const x of e){if(S.cats.some(c=>c.id===x.cat))spentBy[x.cat]=(spentBy[x.cat]||0)+x.amount;else orphan+=x.amount}
+  const plan=t=>S.cats.filter(c=>c.type===t).reduce((s,c)=>s+c.limit,0);
+  const fixed=plan('fixa'), reserve=plan('reserva');
+  const varSpent=S.cats.filter(c=>c.type==='variavel').reduce((s,c)=>s+(spentBy[c.id]||0),0)+orphan;
+  const totalOut=r2(e.reduce((s,x)=>s+x.amount,0));
+  return {e,i,received,spentBy,orphan,fixed,reserve,varSpent,totalOut,free:r2(received-fixed-reserve-varSpent)};
+}
+function whoTotals(list){
+  let casa=0;const people=new Map();
+  for(const x of list){
+    if(x.scope==='pessoa'){
+      const key=norm(x.person)||'?';
+      const p=people.get(key)||{name:x.person||'Sem nome',total:0};p.total+=x.amount;people.set(key,p);
+    }else casa+=x.amount;
+  }
+  return {casa:r2(casa),people:[...people.values()].map(p=>({name:p.name,total:r2(p.total)})).sort((a,b)=>b.total-a.total)};
+}
+function recurring(){
+  const map=new Map();
+  for(const x of S.exp){
+    if(!x.rec)continue;
+    const name=x.desc||catName(x.cat)||'Sem nome';const key=norm(name);if(!key)continue;
+    let r=map.get(key);if(!r){r={name,months:{},last:''};map.set(key,r)}
+    const m=x.date.slice(0,7);r.months[m]=(r.months[m]||0)+x.amount;
+    if(x.date>=r.last){r.last=x.date;r.name=name}
+  }
+  const out=[];
+  for(const r of map.values()){
+    const cur=r2(r.months[ym]||0);
+    const earlier=Object.keys(r.months).filter(m=>m<ym).sort();
+    if(!cur&&!earlier.length)continue;
+    if(!cur&&earlier[earlier.length-1]<ymAdd(ym,-6))continue;
+    const prevYm=earlier.length?earlier[earlier.length-1]:null;
+    const prev=prevYm?r2(r.months[prevYm]):null;
+    const lastN=earlier.slice(-3);
+    const avg=lastN.length?r2(lastN.reduce((s,m)=>s+r.months[m],0)/lastN.length):null;
+    out.push({name:r.name,cur,prevYm,prev,avg,n:lastN.length});
+  }
+  out.sort((a,b)=>(b.cur||b.prev||0)-(a.cur||a.prev||0));
+  return out;
+}
+function trend(r){
+  if(!r.cur)return {txt:'Ainda não lançado em '+monthName(ym),cls:'neutral'};
+  if(r.prev==null)return {txt:'Primeiro lançamento',cls:'neutral'};
+  const d=r2(r.cur-r.prev),pm=mshort(r.prevYm);
+  if(d>0)return {txt:'▲ '+money(d)+' a mais que em '+pm,cls:'bad'};
+  if(d<0)return {txt:'▼ '+money(-d)+' a menos que em '+pm,cls:'ok'};
+  return {txt:'= Igual a '+pm,cls:'neutral'};
+}
+
+/* ---------------- Renderização ---------------- */
+function row(k,v){return h('div',{class:'row'},h('span',{class:'k'},k),h('span',{class:'v'},v))}
+function renderMes(){
+  const root=$('#tab-mes');root.replaceChildren();
+  if(!(loaded.cats&&loaded.exp&&loaded.inc&&loaded.cfg)){root.append(h('div',{class:'card empty'},'Carregando os dados da casa…'));return}
+  const c=calc();
+
+  // 1. Quanto falta para a renda base
+  if(S.base>0){
+    const falta=r2(S.base-c.received), pct=Math.max(0,Math.min(1,c.received/S.base));
+    root.append(h('div',{class:'card'},
+      h('h2',null,'Renda base de '+monthName(ym)),
+      h('div',{class:'big accent'},money(falta>0?falta:-falta)),
+      h('div',{class:'sub'},falta>0?'Falta para atingir a renda base de '+money(S.base):'Renda base de '+money(S.base)+' atingida. Este é o valor acima dela.'),
+      h('div',{class:'bar'},h('i',{style:'width:'+Math.round(pct*100)+'%'})),
+      h('div',{class:'small'},'Recebido '+money(c.received)+' de '+money(S.base)+' ('+Math.round(c.received/S.base*100)+'%)')));
+  }else{
+    root.append(h('div',{class:'card'},h('h2',null,'Renda base'),
+      h('div',null,'Defina a renda base para ver quanto falta para atingi-la em cada mês.'),
+      h('button',{class:'btn',onclick:()=>setTab('ajustes')},'Definir em Ajustes')));
+  }
+
+  if(!S.cats.length){
+    root.append(h('div',{class:'card'},h('h2',null,'Categorias'),
+      h('div',null,'Crie as categorias com seus limites para ver o planejado x gasto.'),
+      h('button',{class:'btn ghost',onclick:()=>setTab('ajustes')},'Ir para Ajustes')));
+  }else{
+    // 2. Livre para gastar
+    const neg=c.received>0&&c.free<0;
+    root.append(h('div',{class:'card hero'+(neg?' neg':'')},
+      h('div',{class:'sub'},'Livre para gastar este mês'),
+      h('div',{class:'big'},money(c.received?c.free:0)),
+      h('div',{class:'sub'},c.received
+        ?'Recebido '+money(c.received)+' · separado '+money(c.fixed+c.reserve)+' · variáveis '+money(c.varSpent)
+        :'Registre a renda do mês na aba Renda.')));
+
+    const sep=h('div',{class:'card'},h('h2',null,'Separe assim que a renda entrar'),
+      row('Despesas fixas',money(c.fixed)),row('Reserva de emergência',money(c.reserve)),
+      row('Total a separar',money(c.fixed+c.reserve)),
+      row('Sobra depois de separar',money(r2(c.received-c.fixed-c.reserve))));
+    if(c.received&&c.received<c.fixed+c.reserve)sep.append(h('div',{class:'banner'},'A renda do mês ainda não cobre as fixas e a reserva. Faltam '+money(c.fixed+c.reserve-c.received)+'.'));
+    root.append(sep);
+  }
+
+  // 3. Contas recorrentes
+  const recs=recurring();
+  const rcard=h('div',{class:'card'},h('h2',null,'Contas recorrentes'));
+  if(!recs.length){
+    rcard.append(h('div',{class:'note'},'Ao lançar um gasto, marque "Conta recorrente" (luz, internet, escola…). Aqui aparece quanto cada conta subiu ou desceu em reais em relação aos meses anteriores.'));
+  }else{
+    const prevYm=ymAdd(ym,-1);
+    const totCur=r2(S.exp.filter(x=>x.rec&&x.date.slice(0,7)===ym).reduce((s,x)=>s+x.amount,0));
+    const totPrev=r2(S.exp.filter(x=>x.rec&&x.date.slice(0,7)===prevYm).reduce((s,x)=>s+x.amount,0));
+    rcard.append(row('Total recorrente em '+monthName(ym),money(totCur)));
+    if(totPrev>0){
+      const d=r2(totCur-totPrev);
+      rcard.append(h('div',{class:'trend '+(d>0?'bad':d<0?'ok':'neutral')},
+        d>0?'▲ '+money(d)+' a mais que em '+mshort(prevYm):d<0?'▼ '+money(-d)+' a menos que em '+mshort(prevYm):'= Igual a '+mshort(prevYm)));
+    }
+    const list=h('div');
+    for(const r of recs){
+      const t=trend(r);
+      const el=h('div',{class:'rec'},
+        h('div',{class:'head'},h('span',{class:'name'},r.name),h('span',{class:'val'},r.cur?money(r.cur):'—')),
+        h('div',{class:'trend '+t.cls},t.txt));
+      if(!r.cur&&r.prev!=null)el.append(h('div',{class:'small'},'Em '+mshort(r.prevYm)+': '+money(r.prev)));
+      if(r.cur&&r.n>=2){
+        const d=r2(r.cur-r.avg);
+        el.append(h('div',{class:'small'},'Média dos '+r.n+' meses anteriores: '+money(r.avg)+' ('+(d>0?'+':d<0?'−':'±')+money(Math.abs(d))+')'));
+      }
+      list.append(el);
+    }
+    rcard.append(list);
+  }
+  root.append(rcard);
+
+  // 4. Quem gastou
+  const w=whoTotals(c.e);
+  if(c.e.length){
+    const wc=h('div',{class:'card'},h('h2',null,'Quem gastou em '+monthName(ym)),row('Casa',money(w.casa)));
+    for(const p of w.people)wc.append(row(p.name+' (individual)',money(p.total)));
+    root.append(wc);
+  }
+
+  // 5. Planejado x gasto
+  if(S.cats.length){
+    const list=h('div',{class:'card'},h('h2',null,'Planejado x gasto'));
+    for(const k of S.cats.slice().sort(catSort)){
+      const sp=r2(c.spentBy[k.id]||0), pct=k.limit>0?sp/k.limit:(sp>0?2:0);
+      let cls='ok',txt='OK';
+      if(k.type==='reserva'){const done=k.limit>0&&sp>=k.limit;cls=done?'ok':'neutral';txt=done?'Guardado':'A guardar'}
+      else if(sp>k.limit){cls='bad';txt='Estourou'}
+      else if(k.limit>0&&pct>=0.8){cls='warn';txt='Atenção'}
+      list.append(h('div',{class:'cat'},
+        h('div',{class:'head'},h('span',{class:'name'},k.name),h('span',{class:'pill '+cls},txt)),
+        h('div',{class:'bar'+(cls==='bad'?' bad':cls==='warn'?' warn':'')},h('i',{style:'width:'+Math.min(100,Math.round(pct*100))+'%'})),
+        h('div',{class:'amt'},money(sp)+' de '+money(k.limit)+' · '+TIPO_LBL[k.type])));
+    }
+    if(c.orphan>0)list.append(h('div',{class:'note'},'Gastos sem categoria: '+money(c.orphan)+'.'));
+    root.append(list);
+    root.append(h('div',{class:'card'},h('h2',null,'Resultado do mês'),
+      row('Saídas (gastos + reserva)',money(c.totalOut)),
+      row('Renda menos saídas',money(r2(c.received-c.totalOut)))));
+  }
+}
+
+function renderItems(kind){
+  const isE=kind==='exp';
+  const box=$(isE?'#e-list':'#i-list');box.replaceChildren();
+  const items=(isE?S.exp:S.inc).filter(inMonth).sort((a,b)=>(b.date.localeCompare(a.date))||((b.ts||0)-(a.ts||0)));
+  $(isE?'#e-title':'#i-title').textContent=(isE?'Gastos de ':'Renda de ')+monthName(ym)+' · '+money(r2(items.reduce((s,x)=>s+x.amount,0)));
+  if(!items.length){box.append(h('div',{class:'empty'},isE?'Nenhum gasto neste mês.':'Nenhuma entrada neste mês.'));return}
+  for(const x of items){
+    const title=isE?(x.desc||catName(x.cat)||'Sem categoria'):(x.desc||'Renda');
+    const meta=(isE
+      ?[dmy(x.date),x.desc?(catName(x.cat)||'Sem categoria'):null,scopeLabel(x),x.rec?'Recorrente':null]
+      :[dmy(x.date)]).filter(Boolean).join(' · ');
+    const pend=pendingDel===kind+x.id;
+    box.append(h('div',{class:'item'},
+      h('div',{class:'main'},h('div',{class:'t'},title),h('div',{class:'m'},meta)),
+      h('div',{class:'p'},(isE?'−':'+')+money(x.amount)),
+      h('button',{class:'x'+(pend?' confirm':''),'aria-label':pend?'Confirmar exclusão':'Excluir',onclick:()=>askDel(kind,x.id)},pend?'Apagar?':'×')));
+  }
+}
+function askDel(kind,id){
+  const key=kind+id;
+  if(pendingDel===key){pendingDel=null;clearTimeout(delTimer);
+    mutate(kind==='exp'?'exp.del':'inc.del',{id});return}
+  pendingDel=key;clearTimeout(delTimer);delTimer=setTimeout(()=>{pendingDel=null;renderItems('exp');renderItems('inc')},4000);
+  renderItems('exp');renderItems('inc');
+}
+function renderForm(){
+  const sel=$('#e-cat'),cur=sel.value;
+  sel.replaceChildren(...S.cats.slice().sort(catSort).map(c=>h('option',{value:c.id},c.name+' ('+TIPO_LBL[c.type].toLowerCase()+')')));
+  if(S.cats.some(c=>c.id===cur))sel.value=cur;
+  const hint=$('#e-hint');hint.hidden=S.cats.length>0;hint.textContent='Crie categorias em Ajustes para classificar os gastos.';
+  // sugestões de nomes
+  const recNames=new Map();for(const x of S.exp)if(x.rec){const n=x.desc||catName(x.cat);if(n)recNames.set(norm(n),n)}
+  $('#rec-names').replaceChildren(...[...recNames.values()].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(n=>h('option',{value:n})));
+  const ppl=new Map();for(const x of S.exp)if(x.scope==='pessoa'&&x.person)ppl.set(norm(x.person),x.person);
+  const last=lsGet('cdc-person');if(last)ppl.set(norm(last),last);
+  $('#people').replaceChildren(...[...ppl.values()].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(n=>h('option',{value:n})));
+}
+function renderCats(){
+  const box=$('#c-list');box.replaceChildren();
+  for(const k of S.cats.slice().sort(catSort))
+    box.append(h('button',{class:'catrow',type:'button',onclick:()=>editCat(k.id)},
+      h('span',null,k.name,' ',h('span',{class:'note'},'· '+TIPO_LBL[k.type])),h('span',null,money(k.limit))));
+  $('#c-seed').hidden=S.cats.length>0||!loaded.cats;
+  const planned=S.cats.reduce((s,c)=>s+c.limit,0);
+  $('#c-note').textContent=S.cats.length?('Total planejado: '+money(planned)+(S.base>0?(planned>S.base?' · acima da renda base em '+money(planned-S.base):' · dentro da renda base'):'')):
+    'Sem categorias ainda. As sugeridas usam valores de exemplo; ajuste cada limite para a sua realidade.';
+}
+function editCat(id){
+  editingCat=id;const k=S.cats.find(c=>c.id===id);
+  $('#f-cat').hidden=false;
+  $('#c-name').value=k?k.name:'';$('#c-type').value=k?k.type:'variavel';$('#c-limit').value=k&&k.limit?String(k.limit).replace('.',','):'';
+  $('#c-del').hidden=!k;$('#c-name').focus();
+}
+function renderAll(){
+  $('#mlabel').textContent=monthLabel();
+  renderMes();renderItems('exp');renderItems('inc');renderForm();renderCats();
+  const bb=$('#b-amt');if(document.activeElement!==bb&&loaded.cfg)bb.value=S.base?String(S.base).replace('.',','):'';
+}
+function setTab(t){
+  tab=t;
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',String(b.dataset.tab===t));
+  for(const n of ['mes','gastos','renda','ajustes'])$('#tab-'+n).hidden=n!==t;
+  window.scrollTo(0,0);
+}
+function setScope(v){
+  scope=v;
+  $('#sc-casa').setAttribute('aria-pressed',String(v==='casa'));
+  $('#sc-pessoa').setAttribute('aria-pressed',String(v==='pessoa'));
+  $('#e-person-l').hidden=v!=='pessoa';
+  if(v==='pessoa'&&!$('#e-person').value)$('#e-person').value=lsGet('cdc-person');
+}
+
+/* ---------------- Servidor ---------------- */
+function mkErr(m,c){const e=new Error(m);e.code=c;return e}
+async function call(action,payload){
+  if(demo)return demoCall(action,payload||{});
+  let r;
+  try{r=await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(Object.assign({action},payload||{}))})}
+  catch(e){throw mkErr('Sem conexão com o servidor.','network')}
+  let j;
+  try{j=await r.json()}catch(e){throw mkErr('O servidor não respondeu como esperado.','badresponse')}
+  if(r.status===401&&action!=='login'){showLogin('Sessão expirada. Entre de novo.');throw mkErr(j.error||'Sessão expirada.','auth')}
+  if(!r.ok)throw mkErr(j.error||'Erro no servidor.','server');
+  return j;
+}
+async function mutate(action,payload,okMsg){
+  busy=true;
+  try{const d=await call(action,payload);applyData(d);if(okMsg)toast(okMsg);return true}
+  catch(e){if(e.code!=='auth')fail(e);return false}
+  finally{busy=false}
+}
+function resetData(){S.cats=[];S.exp=[];S.inc=[];S.base=0;loaded.cats=loaded.exp=loaded.inc=loaded.cfg=false}
+function applyData(d){
+  if(!d||d.changed===false)return;
+  if(d.rev<rev)return;
+  rev=d.rev;
+  S.cats=d.cats.map(x=>({id:x.id,name:String(x.name||''),type:TIPO_ORD[x.type]!=null?x.type:'variavel',limit:Number(x.limit)||0}));
+  S.exp=d.exp.map(x=>({id:x.id,date:String(x.date||''),amount:Number(x.amount)||0,cat:x.cat,desc:String(x.desc||''),
+    scope:x.scope==='pessoa'?'pessoa':'casa',person:String(x.person||''),rec:!!x.rec,ts:Number(x.ts)||0}));
+  S.inc=d.inc.map(x=>({id:x.id,date:String(x.date||''),amount:Number(x.amount)||0,desc:String(x.desc||''),ts:Number(x.ts)||0}));
+  S.base=Number(d.base)||0;
+  loaded.cats=loaded.exp=loaded.inc=loaded.cfg=true;
+  renderAll();
+}
+let syncing=false;
+async function sync(first){
+  if(syncing||busy)return;
+  syncing=true;
+  try{const d=await call('sync',{since:first?null:rev});applyData(d);if(!demo)banner('')}
+  catch(e){
+    if(e.code==='auth')return;
+    banner(loaded.cfg?'Sem conexão. Mostrando os últimos dados; o app tenta de novo sozinho.':'Não foi possível carregar os dados. O app tenta de novo sozinho.',true);
+  }
+  finally{syncing=false}
+}
+function startSync(){
+  stopSync();sync(true);
+  if(demo)return;
+  pollTimer=setInterval(()=>{if(!document.hidden)sync()},8000);
+}
+function stopSync(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pollTimer)sync()});
+
+/* ---------------- Modo demonstração (sem servidor) ---------------- */
+let D=null;
+function demoInit(){
+  const d={rev:1,cats:SUGESTAO.map(([id,name,type,limit])=>({id,name,type,limit})),exp:[],inc:[],base:5000,seq:0};
+  const m0=ym,m1=ymAdd(ym,-1),m2=ymAdd(ym,-2);
+  const E=(m,day,amount,cat,desc,sc,person,rec)=>d.exp.push({id:'d'+(++d.seq),date:m+'-'+pad(day),amount,cat,desc,scope:sc,person:person||'',rec:!!rec,ts:d.seq});
+  d.inc.push({id:'i1',date:m0+'-05',amount:3500,desc:'Salário',ts:1},{id:'i2',date:m1+'-05',amount:4200,desc:'Salário + freela',ts:1});
+  for(const [m,luz,saude,net] of [[m2,145.3,310,99.9],[m1,168.9,310,99.9],[m0,182.4,342.5,109.9]]){
+    E(m,8,luz,'consumo','Luz','casa','',1);E(m,10,net,'consumo','Internet','casa','',1);
+    E(m,6,1400,'moradia','Aluguel','casa','',1);E(m,12,saude,'saude','Plano de saúde','pessoa','Ana',1);
+  }
+  E(m0,3,420.5,'mercado','Supermercado','casa','',0);E(m0,9,230,'lazer','Cinema e lanche','pessoa','João',0);
+  E(m0,11,89.9,'compras','Camiseta','pessoa','Ana',0);E(m1,14,380,'mercado','Supermercado','casa','',0);
+  return d;
+}
+function demoCall(action,p){
+  return new Promise((res,rej)=>setTimeout(()=>{try{res(demoRun(action,p))}catch(e){rej(e)}},60));
+}
+function demoRun(action,p){
+  if(!D)D=demoInit();
+  const snap=()=>({changed:true,rev:D.rev,cats:D.cats.slice(),exp:D.exp.slice(),inc:D.inc.slice(),base:D.base});
+  const id=()=>'d'+(++D.seq);
+  switch(action){
+    case 'me':case 'login':return {user:{email:'demonstração'}};
+    case 'logout':return {ok:true};
+    case 'sync':return (p.since!=null&&p.since===D.rev)?{changed:false}:snap();
+    case 'cat.save':{
+      const c={id:p.id||id(),name:p.name,type:p.type,limit:Number(p.limit)||0};
+      const i=D.cats.findIndex(x=>x.id===c.id);if(i>=0)D.cats[i]=c;else D.cats.push(c);D.rev++;return snap()}
+    case 'cat.del':D.cats=D.cats.filter(x=>x.id!==p.id);D.rev++;return snap();
+    case 'cat.seed':for(const c of p.list)if(!D.cats.some(x=>x.id===c.id))D.cats.push(c);D.rev++;return snap();
+    case 'exp.add':D.exp.push(Object.assign({id:id()},p));D.rev++;return snap();
+    case 'exp.del':D.exp=D.exp.filter(x=>x.id!==p.id);D.rev++;return snap();
+    case 'inc.add':D.inc.push(Object.assign({id:id()},p));D.rev++;return snap();
+    case 'inc.del':D.inc=D.inc.filter(x=>x.id!==p.id);D.rev++;return snap();
+    case 'base.set':D.base=p.base;D.rev++;return snap();
+  }
+  throw mkErr('Ação desconhecida.','server');
+}
+
+/* ---------------- Telas e eventos ---------------- */
+function showLogin(msg){
+  stopSync();resetData();rev=-1;
+  $('#app').hidden=true;$('#tabs').hidden=true;$('#login').hidden=false;
+  const er=$('#l-err');er.hidden=!msg;er.textContent=msg||'';
+}
+function showApp(user){
+  $('#login').hidden=true;$('#app').hidden=false;$('#tabs').hidden=false;
+  $('#acct-info').textContent=demo?'Modo demonstração: nada é salvo.':'Conectado como '+(user&&user.email||'');
+  $('#signout').hidden=demo;
+  banner('');resetData();rev=-1;renderAll();startSync();
+}
+async function withBtn(form,fn){
+  const b=form.querySelector('button[type=submit]');if(b)b.disabled=true;
+  try{await fn()}finally{if(b)b.disabled=false}
+}
+function wire(){
+  $('#e-date').value=today();$('#i-date').value=today();
+  for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>setTab(b.dataset.tab));
+  $('#prev').addEventListener('click',()=>shiftMonth(-1));
+  $('#next').addEventListener('click',()=>shiftMonth(1));
+  $('#sc-casa').addEventListener('click',()=>setScope('casa'));
+  $('#sc-pessoa').addEventListener('click',()=>setScope('pessoa'));
+  $('#e-rec').addEventListener('change',()=>{$('#e-rec-note').hidden=!$('#e-rec').checked});
+  $('#signout').addEventListener('click',async()=>{try{await call('logout')}catch(e){}showLogin()});
+
+  $('#f-login').addEventListener('submit',ev=>{
+    ev.preventDefault();const er=$('#l-err');er.hidden=true;
+    withBtn(ev.target,async()=>{
+      try{const r=await call('login',{email:$('#l-email').value.trim(),password:$('#l-pass').value});$('#l-pass').value='';showApp(r.user)}
+      catch(e){er.textContent=e.message;er.hidden=false}
+    });
+  });
+  $('#f-exp').addEventListener('submit',ev=>{
+    ev.preventDefault();
+    const amt=parseAmt($('#e-amt').value);
+    if(!(amt>0)){toast('Informe um valor maior que zero.');return}
+    if(!S.cats.length){toast('Crie as categorias em Ajustes primeiro.');return}
+    const person=$('#e-person').value.trim();
+    if(scope==='pessoa'&&!person){toast('Informe o nome de quem gastou.');$('#e-person').focus();return}
+    const rec={date:$('#e-date').value||today(),amount:r2(amt),cat:$('#e-cat').value,desc:$('#e-desc').value.trim(),
+      scope,person:scope==='pessoa'?person:'',rec:$('#e-rec').checked};
+    withBtn(ev.target,async()=>{
+      if(await mutate('exp.add',rec,'Gasto registrado.')){
+        if(scope==='pessoa')lsSet('cdc-person',person);
+        ym=rec.date.slice(0,7);
+        $('#e-amt').value='';$('#e-desc').value='';$('#e-rec').checked=false;$('#e-rec-note').hidden=true;renderAll();
+      }
+    });
+  });
+  $('#f-inc').addEventListener('submit',ev=>{
+    ev.preventDefault();
+    const amt=parseAmt($('#i-amt').value);
+    if(!(amt>0)){toast('Informe um valor maior que zero.');return}
+    const rec={date:$('#i-date').value||today(),amount:r2(amt),desc:$('#i-src').value.trim()};
+    withBtn(ev.target,async()=>{
+      if(await mutate('inc.add',rec,'Renda registrada. Veja na aba Mês quanto falta para a renda base.')){
+        ym=rec.date.slice(0,7);$('#i-amt').value='';$('#i-src').value='';renderAll();
+      }
+    });
+  });
+  $('#f-base').addEventListener('submit',ev=>{
+    ev.preventDefault();
+    const amt=parseAmt($('#b-amt').value);
+    if(!(amt>=0)){toast('Informe um valor válido.');return}
+    withBtn(ev.target,()=>mutate('base.set',{base:r2(amt)},'Renda base salva.'));
+  });
+  $('#c-new').addEventListener('click',()=>editCat(null));
+  $('#c-cancel').addEventListener('click',()=>{$('#f-cat').hidden=true;editingCat=null});
+  $('#f-cat').addEventListener('submit',ev=>{
+    ev.preventDefault();
+    const name=$('#c-name').value.trim();if(!name)return;
+    const lim=$('#c-limit').value.trim()?parseAmt($('#c-limit').value):0;
+    if(!(lim>=0)){toast('Limite inválido.');return}
+    const rec={id:editingCat||undefined,name,type:$('#c-type').value,limit:r2(lim)};
+    withBtn(ev.target,async()=>{
+      if(await mutate('cat.save',rec,'Categoria salva.')){$('#f-cat').hidden=true;editingCat=null}
+    });
+  });
+  $('#c-del').addEventListener('click',async()=>{
+    if(!editingCat)return;
+    const b=$('#c-del');
+    if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo para excluir';setTimeout(()=>{b.dataset.arm='';b.textContent='Excluir categoria'},3500);return}
+    b.dataset.arm='';b.textContent='Excluir categoria';
+    if(await mutate('cat.del',{id:editingCat},'Categoria excluída. Gastos antigos ficam sem categoria.')){$('#f-cat').hidden=true;editingCat=null}
+  });
+  $('#c-seed').addEventListener('click',()=>{
+    mutate('cat.seed',{list:SUGESTAO.map(([id,name,type,limit])=>({id,name,type,limit}))},'Categorias sugeridas criadas. Ajuste os limites.');
+  });
+}
+
+function enterDemo(msg){demo=true;showApp({email:'demonstração'});banner(msg)}
+async function boot(){
+  wire();
+  if(location.protocol==='file:'){enterDemo('Aberto direto do arquivo: modo demonstração. Dados de exemplo, nada é salvo.');return}
+  let me=null,lastErr=null;
+  for(const u of ['/api','/.netlify/functions/api']){
+    apiUrl=u;
+    try{me=await call('me');break}catch(e){lastErr=e;if(e.code==='network')break}
+  }
+  if(!me){
+    if(lastErr&&lastErr.code==='badresponse'){enterDemo('A função da API não foi encontrada neste endereço (veja o LEIA-ME). Modo demonstração: dados de exemplo, nada é salvo.');return}
+    showLogin(lastErr?lastErr.message:'Sem conexão.');return;
+  }
+  if(me.problem){showLogin(me.problem);return}
+  if(me.user)showApp(me.user);else showLogin();
+}
+boot();
+})();
+</script>
+</body>
+</html>
