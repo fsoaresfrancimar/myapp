@@ -1,0 +1,85 @@
+CONTAS DA CASA (versão Turso + Netlify) - COMO COLOCAR NO AR
+
+Como funciona: o app (pasta "public") abre no celular; uma função no Netlify (pasta "netlify")
+faz o login e fala com o seu banco no Turso. A chave do Turso fica guardada só no Netlify e
+nunca vai para o celular. O app consulta o banco a cada 8 segundos enquanto está aberto, então o
+que um lançar aparece para o outro em poucos segundos.
+
+IMPORTANTE: esta versão NÃO funciona arrastando a pasta no Netlify Drop. Funções do Netlify só
+sobem por GitHub (caminho abaixo) ou pela linha de comando do Netlify.
+
+
+PASSO 1. Pegar os dados do seu banco no Turso
+  1. Em turso.tech, abra o seu banco.
+  2. Copie a URL do banco (começa com libsql://).
+  3. Gere um token do banco (no painel há a opção de criar/gerar token; na linha de comando é
+     "turso db tokens create NOME-DO-BANCO"). Use um token com permissão de leitura e escrita.
+  4. Não precisa criar tabelas: o app cria tudo sozinho no primeiro acesso.
+  Guarde a URL e o token. O token é como uma senha: não cole em chats nem em arquivos do app.
+  (Se você já colou em algum lugar, gere outro e apague o antigo no Turso.)
+
+PASSO 2. Colocar os arquivos no GitHub
+  1. Crie uma conta em github.com (gratuita), se ainda não tiver.
+  2. Clique em New repository. Nome: contas-da-casa. Marque Private. Create repository.
+  3. Descompacte o arquivo contas-da-casa-turso.zip no computador.
+  4. Na página do repositório, clique em "uploading an existing file".
+  5. Arraste para lá TUDO o que está dentro da pasta descompactada: o arquivo netlify.toml e as
+     pastas public e netlify (as pastas inteiras). Clique em Commit changes.
+  6. Confira: na página inicial do repositório devem aparecer netlify.toml, public e netlify.
+
+PASSO 3. Publicar no Netlify
+  1. Em app.netlify.com: Add new project > Import an existing project > GitHub.
+     Autorize o acesso e escolha o repositório contas-da-casa.
+  2. Deixe "Build command" vazio. O "Publish directory" já vem do netlify.toml (public).
+     Clique em Deploy.
+  3. Quando terminar, abra Site configuration > Environment variables e crie 4 variáveis:
+
+     TURSO_DATABASE_URL   a URL do passo 1 (libsql://...)
+     TURSO_AUTH_TOKEN     o token do passo 1
+     APP_SECRET           um texto longo e aleatório, com 40 ou mais caracteres (use um gerador de
+                          senhas). Serve para proteger o login. Não reaproveite outra senha.
+     APP_USERS            as duas contas de acesso, tudo em uma linha, com aspas retas:
+       [{"email":"voce@email.com","senha":"UmaSenhaLonga123"},{"email":"esposa@email.com","senha":"OutraSenhaLonga456"}]
+
+     Troque os e-mails e as senhas pelos de vocês. Pode ser qualquer e-mail (não precisa existir).
+     Escolha senhas longas e diferentes das usadas em outros lugares.
+
+  4. Vá em Deploys > Trigger deploy > Deploy site. Isso é obrigatório: as variáveis só valem
+     depois de um novo deploy.
+  5. Abra o endereço do site (algo como nome.netlify.app). Deve aparecer a tela de entrada.
+     Entre com um dos e-mails e senhas do APP_USERS.
+
+PASSO 4. Usar
+  1. Faça o mesmo login no celular da sua esposa. Salve nos favoritos ou use
+     "Adicionar à tela inicial".
+  2. Em Ajustes: defina a renda base e toque em "Usar categorias sugeridas" (ajuste os limites).
+  3. Gastos: valor, categoria, descrição, "Casa" ou "Individual" (com o nome da pessoa) e, para
+     luz, internet, escola etc., marque "Conta recorrente" e use sempre o mesmo nome na descrição.
+     Assim a aba Mês mostra quanto cada conta subiu ou desceu em reais frente aos meses anteriores.
+  4. Renda: registre cada entrada. A aba Mês mostra quanto falta para atingir a renda base.
+
+
+SE ALGO DER ERRADO
+  - Aparece "Faltam variáveis no Netlify: ...": confira os nomes das variáveis (exatamente como
+    acima) e faça um novo deploy. Se citar APP_USERS, o JSON está com erro (aspas curvas, vírgula
+    faltando). Digite as aspas direto no campo do Netlify.
+  - Aparece "A função da API não foi encontrada" e o app fica em modo demonstração: o site não foi
+    publicado pelo GitHub, ou as pastas estão no lugar errado. Em Netlify > Functions deve
+    aparecer a função "api". Confirme que no GitHub, na raiz, estão netlify.toml, public e netlify.
+  - "Não foi possível acessar o banco de dados": a URL ou o token do Turso estão errados, ou o token
+    é de outro banco. Gere outro token e atualize a variável (depois, novo deploy).
+  - "E-mail ou senha incorretos": confira o APP_USERS. Para trocar uma senha, edite a variável e
+    faça um novo deploy.
+  - Para ver o que a função registrou: Netlify > Logs > Functions.
+
+SEGURANÇA
+  - Sem login ninguém lê nem grava dados. O login dura 90 dias em cada aparelho; "Sair" em Ajustes encerra.
+  - As senhas ficam nas variáveis do Netlify, visíveis só para quem tem acesso ao seu painel.
+  - Para trocar o login de todos os aparelhos de uma vez, mude o valor de APP_SECRET e faça um novo deploy.
+
+OBSERVAÇÕES
+  - Os dados do app antigo (no Claude) não são copiados. Este começa vazio.
+  - Os planos gratuitos do Turso e do Netlify costumam bastar para uso doméstico. O app só consulta
+    o servidor enquanto está aberto na tela. Vale olhar o painel de uso do Netlify no primeiro mês.
+  - O app guarda e mostra os últimos 36 meses de lançamentos.
+  - Sem internet o app mostra os últimos dados carregados, mas só salva com conexão.
